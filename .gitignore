@@ -1,33 +1,1856 @@
-# .gitignore for Grails 1.2 and 1.3
-# Although this should work for most versions of grails, it is
-# suggested that you use the "grails integrate-with --git" command
-# to generate your .gitignore file.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kimi Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * { font-family: 'Inter', sans-serif; user-select: none; }
 
-# web application files
-/web-app/WEB-INF/classes
+        body {
+            background: #0a0a0a;
+            color: #fff;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
 
-# default HSQL database files for production mode
-/prodDb.*
+        /* Splash Screen with City Image */
+        .splash-screen {
+            position: fixed;
+            inset: 0;
+            background: url('https://kimi-web-img.moonshot.cn/img/c4.wallpaperflare.com/c808795117d676a8ef0d312e6bcbb81586052853.jpg') center/cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
 
-# general HSQL database files
-*Db.properties
-*Db.script
+        .splash-screen::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+        }
 
-# logs
-/stacktrace.log
-/test/reports
-/logs
+        .splash-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
 
-# project release file
-/*.war
+        .splash-logo {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #00a2ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
 
-# plugin release files
-/*.zip
-/plugin.xml
+        .splash-text {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
 
-# older plugin install locations
-/plugins
-/web-app/plugins
+        .splash-btn {
+            background: #00a2ff;
+            color: white;
+            padding: 12px 32px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
 
-# "temporary" build files
-/target
+        .splash-btn:hover {
+            background: #0088dd;
+            transform: scale(1.05);
+        }
+
+        /* Login Screen - Roblox Style */
+        .login-screen {
+            position: fixed;
+            inset: 0;
+            background: #111;
+            display: none;
+            flex-direction: column;
+            z-index: 90;
+        }
+
+        .login-header {
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .login-box {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 32px;
+            width: 360px;
+            margin: auto;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .login-title {
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            width: 100%;
+            background: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            border-radius: 6px;
+            padding: 12px 16px;
+            color: #fff;
+            font-size: 14px;
+            margin-bottom: 12px;
+            outline: none;
+        }
+
+        .input-field:focus {
+            border-color: #00a2ff;
+        }
+
+        .btn-login {
+            width: 100%;
+            background: #00a2ff;
+            border: none;
+            color: #fff;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .btn-login:hover {
+            background: #0088dd;
+        }
+
+        .login-link {
+            color: #00a2ff;
+            font-size: 12px;
+            text-decoration: none;
+        }
+
+        /* Windowed Hub */
+        .window-hub {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 1000px;
+            height: 700px;
+            background: #1a1a1a;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+            overflow: hidden;
+            display: none;
+            border: 1px solid #333;
+            z-index: 80;
+        }
+
+        .window-titlebar {
+            height: 40px;
+            background: #252526;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            border-bottom: 1px solid #333;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .window-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .window-btn.close { background: #ff5f56; }
+        .window-btn.minimize { background: #ffbd2e; }
+        .window-btn.maximize { background: #27c93f; }
+
+        .window-content {
+            height: calc(100% - 40px);
+            display: flex;
+        }
+
+        .hub-sidebar {
+            width: 220px;
+            background: #1e1e1e;
+            padding: 16px;
+            border-right: 1px solid #333;
+        }
+
+        .hub-nav-item {
+            padding: 10px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #888;
+            margin-bottom: 4px;
+        }
+
+        .hub-nav-item:hover { background: #252526; color: #fff; }
+        .hub-nav-item.active { background: #094771; color: #fff; }
+
+        .hub-main {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            background: #1a1a1a;
+        }
+
+        .projects-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .projects-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .projects-table th {
+            text-align: left;
+            padding: 12px 16px;
+            color: #666;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            border-bottom: 1px solid #333;
+        }
+
+        .projects-table td {
+            padding: 16px;
+            border-bottom: 1px solid #2a2a2a;
+            font-size: 13px;
+        }
+
+        .projects-table tr:hover { background: #252526; cursor: pointer; }
+
+        .btn-new {
+            background: #00a2ff;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 12px;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Editor - Unity Style */
+        .editor {
+            display: none;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        /* Menu Bar */
+        .menu-bar {
+            height: 30px;
+            background: #3c3c3c;
+            display: flex;
+            align-items: center;
+            padding: 0 8px;
+            border-bottom: 1px solid #252526;
+        }
+
+        .menu-item {
+            padding: 4px 8px;
+            font-size: 12px;
+            color: #ccc;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .menu-item:hover { background: #505050; color: #fff; }
+
+        .menu-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: #252526;
+            border: 1px solid #3c3c3c;
+            border-radius: 4px;
+            min-width: 160px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .menu-item:hover .menu-dropdown { display: block; }
+
+        .dropdown-item {
+            padding: 6px 12px;
+            font-size: 12px;
+            color: #ccc;
+            cursor: pointer;
+        }
+
+        .dropdown-item:hover { background: #094771; color: #fff; }
+
+        /* Toolbar */
+        .toolbar {
+            height: 36px;
+            background: #2d2d30;
+            display: flex;
+            align-items: center;
+            padding: 0 8px;
+            gap: 4px;
+            border-bottom: 1px solid #1e1e1e;
+        }
+
+        .tool-group {
+            display: flex;
+            background: #252526;
+            padding: 2px;
+            border-radius: 4px;
+            gap: 2px;
+        }
+
+        .tool-btn {
+            width: 28px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 3px;
+            color: #ccc;
+            cursor: pointer;
+            font-size: 12px;
+            border: none;
+            background: transparent;
+        }
+
+        .tool-btn:hover { background: #3c3c3c; color: #fff; }
+        .tool-btn.active { background: #007acc; color: #fff; }
+
+        /* Main Workspace */
+        .workspace {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Explorer */
+        .explorer {
+            width: 250px;
+            background: #252526;
+            border-right: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            height: 26px;
+            background: #333;
+            display: flex;
+            align-items: center;
+            padding: 0 8px;
+            font-size: 11px;
+            font-weight: 600;
+            border-bottom: 1px solid #252526;
+        }
+
+        .tree-view {
+            flex: 1;
+            overflow-y: auto;
+            padding: 4px;
+        }
+
+        .tree-item {
+            padding: 3px 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            border-radius: 2px;
+        }
+
+        .tree-item:hover { background: #2a2d2e; }
+        .tree-item.selected { background: #094771; color: #fff; }
+
+        .tree-arrow {
+            width: 12px;
+            text-align: center;
+            font-size: 10px;
+            color: #666;
+        }
+
+        .tree-plus {
+            margin-left: auto;
+            width: 14px;
+            height: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 2px;
+            color: #666;
+            cursor: pointer;
+            opacity: 0;
+        }
+
+        .tree-item:hover .tree-plus { opacity: 1; }
+        .tree-plus:hover { background: #444; color: #fff; }
+
+        /* Viewport */
+        .viewport-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .viewport-tabs {
+            height: 24px;
+            background: #252526;
+            display: flex;
+            align-items: end;
+            padding: 0 4px;
+            gap: 2px;
+            border-bottom: 1px solid #1e1e1e;
+        }
+
+        .viewport-tab {
+            padding: 4px 12px;
+            font-size: 11px;
+            color: #888;
+            cursor: pointer;
+            border-top: 2px solid transparent;
+        }
+
+        .viewport-tab.active {
+            background: #1e1e1e;
+            color: #fff;
+            border-top-color: #007acc;
+        }
+
+        #viewport {
+            flex: 1;
+            position: relative;
+            background: #1e1e1e;
+            overflow: hidden;
+        }
+
+        /* Properties */
+        .properties {
+            width: 300px;
+            background: #252526;
+            border-left: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .prop-section {
+            border-bottom: 1px solid #333;
+        }
+
+        .prop-header {
+            padding: 6px 8px;
+            background: #2d2d30;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .prop-content {
+            padding: 8px;
+            display: none;
+        }
+
+        .prop-content.expanded { display: block; }
+
+        .prop-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .prop-label {
+            width: 80px;
+            font-size: 10px;
+            color: #858585;
+        }
+
+        .prop-input {
+            flex: 1;
+            background: #1e1e1e;
+            border: 1px solid #3c3c3c;
+            color: #ccc;
+            padding: 2px 6px;
+            font-size: 11px;
+            border-radius: 2px;
+            text-align: right;
+        }
+
+        .prop-input:focus {
+            outline: 1px solid #007acc;
+            border-color: #007acc;
+        }
+
+        .color-field {
+            width: 40px;
+            height: 20px;
+            border: 1px solid #555;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        /* Color Wheel Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .color-modal {
+            background: #252526;
+            border: 1px solid #3c3c3c;
+            border-radius: 8px;
+            padding: 24px;
+            width: 320px;
+        }
+
+        .color-wheel-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            overflow: hidden;
+            cursor: crosshair;
+            margin: 0 auto 16px;
+        }
+
+        .color-wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                red, yellow, lime, cyan, blue, magenta, red
+            );
+        }
+
+        .color-selector {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border: 2px solid white;
+            border-radius: 50%;
+            box-shadow: 0 0 0 1px black;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .slider-label {
+            width: 20px;
+            font-size: 10px;
+            color: #888;
+        }
+
+        .slider-input {
+            flex: 1;
+            height: 4px;
+            background: #444;
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: #007acc;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        /* Context Menu */
+        .context-menu {
+            position: absolute;
+            background: #252526;
+            border: 1px solid #444;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            z-index: 1000;
+            min-width: 200px;
+            display: none;
+        }
+
+        .context-item {
+            padding: 8px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .context-item:hover { background: #094771; color: #fff; }
+
+        .context-divider {
+            height: 1px;
+            background: #3c3c3c;
+            margin: 4px 0;
+        }
+
+        .context-category {
+            padding: 4px 12px;
+            font-size: 10px;
+            color: #666;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* Insert Menu */
+        .insert-menu {
+            position: absolute;
+            background: #252526;
+            border: 1px solid #444;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            z-index: 1000;
+            min-width: 220px;
+            display: none;
+        }
+
+        /* New Project Modal */
+        .new-project-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #252526;
+            border: 1px solid #3c3c3c;
+            border-radius: 8px;
+            width: 500px;
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            background: #1e1e1e;
+            border: 1px solid #3c3c3c;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .btn-primary {
+            background: #007acc;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #ccc;
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: 1px solid #555;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-secondary:hover { border-color: #888; color: #fff; }
+
+        /* Texture Import */
+        .texture-import {
+            display: none;
+            margin-top: 8px;
+        }
+
+        .texture-btn {
+            width: 100%;
+            padding: 6px;
+            background: #1e1e1e;
+            border: 1px dashed #555;
+            color: #888;
+            font-size: 11px;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .texture-btn:hover {
+            border-color: #007acc;
+            color: #007acc;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+
+    <!-- ================= SPLASH SCREEN (City Image) ================= -->
+    <div id="splash" class="splash-screen">
+        <div class="splash-content">
+            <div class="splash-logo">KIMI STUDIO</div>
+            <div class="splash-text">Professional Game Development Environment</div>
+            <button class="splash-btn" onclick="showLogin()">
+                <i class="fa-solid fa-play"></i> Get Started
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= LOGIN SCREEN ================= -->
+    <div id="login" class="login-screen">
+        <div class="login-header">
+            <i class="fa-solid fa-cube text-blue-500 text-xl"></i>
+            <span style="font-size: 20px; font-weight: 800;">KIMI</span>
+        </div>
+
+        <div class="login-box">
+            <h1 class="login-title">Login to Kimi</h1>
+            
+            <input type="text" class="input-field" placeholder="Username/Email/Phone" id="username">
+            <input type="password" class="input-field" placeholder="Password" id="password">
+            
+            <button class="btn-login" onclick="doLogin()">Log In</button>
+            
+            <div style="text-align: center; margin-top: 12px;">
+                <a class="login-link">Forgot Password or Username?</a>
+            </div>
+
+            <div style="height: 1px; background: #333; margin: 16px 0;"></div>
+
+            <button class="btn-login" style="background: #2a2a2a; margin-top: 8px;">Email Me a One-Time Code</button>
+            <button class="btn-login" style="background: #2a2a2a; margin-top: 8px;">Use Another Device</button>
+
+            <div style="text-align: center; margin-top: 16px; font-size: 12px; color: #888;">
+                Don't have an account? <a class="login-link">Sign Up</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= WINDOWED HUB ================= -->
+    <div id="hub" class="window-hub">
+        <div class="window-titlebar">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-cube text-blue-500"></i>
+                <span style="font-size: 13px; font-weight: 600;">Kimi Hub</span>
+            </div>
+            <div class="window-controls">
+                <div class="window-btn minimize" onclick="minimizeHub()"></div>
+                <div class="window-btn maximize" onclick="maximizeHub()"></div>
+                <div class="window-btn close" onclick="closeHub()"></div>
+            </div>
+        </div>
+
+        <div class="window-content">
+            <div class="hub-sidebar">
+                <div class="hub-nav-item active" onclick="switchTab(this, 'projects')">
+                    <i class="fa-solid fa-folder-open"></i> Projects
+                </div>
+                <div class="hub-nav-item" onclick="switchTab(this, 'installs')">
+                    <i class="fa-solid fa-download"></i> Installs
+                </div>
+                <div class="hub-nav-item" onclick="switchTab(this, 'learn')">
+                    <i class="fa-solid fa-graduation-cap"></i> Learn
+                </div>
+                <div class="hub-nav-item" onclick="switchTab(this, 'community')">
+                    <i class="fa-solid fa-users"></i> Community
+                </div>
+                <div class="hub-nav-item" onclick="switchTab(this, 'settings')">
+                    <i class="fa-solid fa-gear"></i> Settings
+                </div>
+            </div>
+
+            <div class="hub-main" id="projects-panel">
+                <div class="projects-header">
+                    <h2 style="font-size: 20px; font-weight: 700;">Projects</h2>
+                    <div style="display: flex; gap: 8px;">
+                        <div style="position: relative;">
+                            <i class="fa-solid fa-search" style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: #666; font-size: 12px;"></i>
+                            <input type="text" placeholder="Search" style="background: #252526; border: 1px solid #444; border-radius: 4px; padding: 6px 8px 6px 28px; font-size: 12px; color: #ccc; width: 160px;">
+                        </div>
+                        <select style="background: #252526; border: 1px solid #444; border-radius: 4px; padding: 6px 8px; font-size: 12px; color: #ccc;">
+                            <option>Add</option>
+                        </select>
+                        <button class="btn-new" onclick="openNewProject()">
+                            <i class="fa-solid fa-plus"></i> New Project
+                        </button>
+                    </div>
+                </div>
+
+                <table class="projects-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;"></th>
+                            <th>Name</th>
+                            <th>Modified</th>
+                            <th>Type</th>
+                            <th>Creator</th>
+                            <th>Version</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="projects-list">
+                        <!-- Empty initially -->
+                    </tbody>
+                </table>
+
+                <div id="empty-state" style="text-align: center; padding: 60px; color: #666;">
+                    <i class="fa-solid fa-folder-open" style="font-size: 48px; margin-bottom: 16px; opacity: 0.3;"></i>
+                    <p style="font-size: 13px;">No projects yet. Click "New Project" to create one.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Project Modal -->
+    <div id="new-project-modal" class="new-project-modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">Create New Project</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label>Project Name</label>
+                    <input type="text" id="proj-name" value="Untitled">
+                </div>
+                <div class="form-group">
+                    <label>Creator</label>
+                    <input type="text" id="proj-creator" value="User">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="proj-type">
+                        <option>3D</option>
+                        <option>2D</option>
+                        <option>VR</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Template</label>
+                    <select id="proj-template">
+                        <option>Baseplate</option>
+                        <option>Empty</option>
+                        <option>City</option>
+                        <option>Nature</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Localization</label>
+                <select id="proj-locale">
+                    <option>English (US)</option>
+                    <option>English (UK)</option>
+                    <option>French</option>
+                    <option>German</option>
+                    <option>Japanese</option>
+                </select>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px;">
+                <button class="btn-secondary" onclick="document.getElementById('new-project-modal').style.display='none'">Cancel</button>
+                <button class="btn-primary" onclick="createProject()">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= EDITOR ================= -->
+    <div id="editor" class="editor">
+        <!-- Menu Bar -->
+        <div class="menu-bar">
+            <div class="menu-item">
+                File
+                <div class="menu-dropdown">
+                    <div class="dropdown-item" onclick="saveProject()"><i class="fa-solid fa-save"></i> Save</div>
+                    <div class="dropdown-item" onclick="saveAs()"><i class="fa-solid fa-save"></i> Save As...</div>
+                    <div class="dropdown-item" onclick="importTexture()"><i class="fa-solid fa-image"></i> Import Texture...</div>
+                    <div class="dropdown-item" style="border-top: 1px solid #333; margin-top: 4px; padding-top: 6px;" onclick="exitToHub()"><i class="fa-solid fa-door-open"></i> Exit to Hub</div>
+                </div>
+            </div>
+            <div class="menu-item">Edit</div>
+            <div class="menu-item">Assets</div>
+            <div class="menu-item">GameObject</div>
+            <div class="menu-item">Component</div>
+            <div class="menu-item">Window</div>
+            <div class="menu-item">Help</div>
+            <div style="flex: 1;"></div>
+            <div style="font-size: 11px; color: #888; padding-right: 8px;" id="project-name-display"></div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="tool-group">
+                <button class="tool-btn active" id="tool-select" onclick="setTool('select')" title="Select (Q)">
+                    <i class="fa-solid fa-arrow-pointer"></i>
+                </button>
+                <button class="tool-btn" id="tool-move" onclick="setTool('move')" title="Move (W)">
+                    <i class="fa-solid fa-arrows-up-down-left-right"></i>
+                </button>
+                <button class="tool-btn" id="tool-rotate" onclick="setTool('rotate')" title="Rotate (E)">
+                    <i class="fa-solid fa-rotate"></i>
+                </button>
+                <button class="tool-btn" id="tool-scale" onclick="setTool('scale')" title="Scale (R)">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+
+            <div style="width: 1px; height: 20px; background: #444; margin: 0 4px;"></div>
+
+            <div class="tool-group">
+                <button class="tool-btn" onclick="addPart('block')" title="Cube">
+                    <i class="fa-solid fa-cube"></i>
+                </button>
+                <button class="tool-btn" onclick="addPart('sphere')" title="Sphere">
+                    <i class="fa-solid fa-circle"></i>
+                </button>
+                <button class="tool-btn" onclick="addPart('cylinder')" title="Cylinder">
+                    <i class="fa-solid fa-database"></i>
+                </button>
+                <button class="tool-btn" onclick="addPart('wedge')" title="Wedge">
+                    <i class="fa-solid fa-caret-up"></i>
+                </button>
+            </div>
+
+            <div style="width: 1px; height: 20px; background: #444; margin: 0 4px;"></div>
+
+            <div class="tool-group" style="padding: 2px 8px; align-items: center; gap: 8px;">
+                <div id="color-preview" style="width: 20px; height: 20px; background: #bfbfbf; border: 1px solid #555; border-radius: 3px; cursor: pointer;" onclick="openColorPicker()" title="Color"></div>
+                <select style="background: transparent; border: none; color: #ccc; font-size: 11px; outline: none;">
+                    <option>Plastic</option>
+                    <option>Wood</option>
+                    <option>Metal</option>
+                    <option>Glass</option>
+                </select>
+            </div>
+
+            <div style="flex: 1;"></div>
+
+            <button class="tool-btn" id="play-btn" onclick="togglePlay()" style="color: #888;">
+                <i class="fa-solid fa-play"></i>
+            </button>
+        </div>
+
+        <!-- Workspace -->
+        <div class="workspace">
+            <!-- Explorer -->
+            <div class="explorer">
+                <div class="panel-header">Hierarchy</div>
+                <div class="tree-view" id="explorer-tree"></div>
+            </div>
+
+            <!-- Viewport -->
+            <div class="viewport-container">
+                <div class="viewport-tabs">
+                    <div class="viewport-tab active"><i class="fa-solid fa-cube" style="margin-right: 4px;"></i> Scene</div>
+                    <div class="viewport-tab"><i class="fa-solid fa-gamepad" style="margin-right: 4px;"></i> Game</div>
+                </div>
+                <div id="viewport" oncontextmenu="showContextMenu(event)"></div>
+            </div>
+
+            <!-- Properties -->
+            <div class="properties">
+                <div class="panel-header">Inspector</div>
+                <div id="properties-content" style="flex: 1; overflow-y: auto;">
+                    <div style="padding: 40px; text-align: center; color: #666;">
+                        <i class="fa-solid fa-arrow-pointer" style="font-size: 32px; margin-bottom: 12px; opacity: 0.5;"></i>
+                        <p style="font-size: 11px;">Select an object to edit its properties</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Color Picker Modal -->
+    <div id="color-modal" class="modal-overlay" onclick="closeColorModal(event)">
+        <div class="color-modal" onclick="event.stopPropagation()">
+            <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 16px;">Color</h3>
+            
+            <div class="color-wheel-container" id="color-wheel" onclick="pickColor(event)">
+                <div class="color-wheel"></div>
+                <div class="color-selector" id="color-selector" style="top: 50%; left: 50%;"></div>
+            </div>
+
+            <div class="slider-row">
+                <span class="slider-label">R</span>
+                <input type="range" min="0" max="255" value="191" class="slider-input" id="slider-r" oninput="updateFromRGB()">
+                <input type="number" min="0" max="255" value="191" style="width: 40px; background: #1e1e1e; border: 1px solid #333; color: #fff; font-size: 11px; text-align: right; padding: 2px;" id="input-r" oninput="updateFromRGB()">
+            </div>
+
+            <div class="slider-row">
+                <span class="slider-label">G</span>
+                <input type="range" min="0" max="255" value="191" class="slider-input" id="slider-g" oninput="updateFromRGB()">
+                <input type="number" min="0" max="255" value="191" style="width: 40px; background: #1e1e1e; border: 1px solid #333; color: #fff; font-size: 11px; text-align: right; padding: 2px;" id="input-g" oninput="updateFromRGB()">
+            </div>
+
+            <div class="slider-row">
+                <span class="slider-label">B</span>
+                <input type="range" min="0" max="255" value="191" class="slider-input" id="slider-b" oninput="updateFromRGB()">
+                <input type="number" min="0" max="255" value="191" style="width: 40px; background: #1e1e1e; border: 1px solid #333; color: #fff; font-size: 11px; text-align: right; padding: 2px;" id="input-b" oninput="updateFromRGB()">
+            </div>
+
+            <div class="slider-row">
+                <span class="slider-label">A</span>
+                <input type="range" min="0" max="100" value="100" class="slider-input" id="slider-a" oninput="updateAlpha()">
+                <span style="width: 40px; font-size: 11px; color: #888; text-align: right;" id="alpha-val">100%</span>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <div style="width: 32px; height: 32px; background: #bfbfbf; border: 1px solid #555; border-radius: 4px;" id="final-color"></div>
+                    <input type="text" value="#BFBFBF" style="width: 80px; background: #1e1e1e; border: 1px solid #333; color: #fff; font-size: 11px; padding: 4px; text-align: center;" id="hex-input" onchange="updateFromHex(this.value)">
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-secondary" onclick="document.getElementById('color-modal').style.display='none'">Cancel</button>
+                    <button class="btn-primary" onclick="applyColor()">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div id="context-menu" class="context-menu">
+        <div class="context-category">Insert Object</div>
+        <div class="context-item" onclick="createBaseplate()"><i class="fa-solid fa-square text-green-400"></i> Create Baseplate</div>
+        <div class="context-item" onclick="addPart('block')"><i class="fa-solid fa-cube text-gray-400"></i> Create Part</div>
+        <div class="context-divider"></div>
+        <div class="context-category">GUI</div>
+        <div class="context-item" onclick="insertSurfaceGui()"><i class="fa-solid fa-layer-group text-yellow-400"></i> SurfaceGui</div>
+        <div class="context-item" onclick="insertScreenGui()"><i class="fa-solid fa-desktop text-yellow-400"></i> ScreenGui</div>
+        <div class="context-item" onclick="insertBillboardGui()"><i class="fa-solid fa-note-sticky text-yellow-400"></i> BillboardGui</div>
+    </div>
+
+    <!-- Insert Menu -->
+    <div id="insert-menu" class="insert-menu">
+        <div class="context-category">Basic Objects</div>
+        <div class="context-item" onclick="insertObject('Part')"><i class="fa-solid fa-cube text-gray-400"></i> Part</div>
+        <div class="context-item" onclick="insertObject('Script')"><i class="fa-solid fa-file-code text-blue-400"></i> Script</div>
+        <div class="context-divider"></div>
+        <div class="context-category">GUI</div>
+        <div class="context-item" onclick="insertObject('SurfaceGui')"><i class="fa-solid fa-layer-group text-yellow-400"></i> SurfaceGui</div>
+        <div class="context-item" onclick="insertObject('ScreenGui')"><i class="fa-solid fa-desktop text-yellow-400"></i> ScreenGui</div>
+        <div class="context-divider"></div>
+        <div class="context-category">Components</div>
+        <div class="context-item" onclick="insertObject('TextLabel')"><i class="fa-solid fa-font text-blue-400"></i> TextLabel</div>
+        <div class="context-item" onclick="insertObject('TextButton')"><i class="fa-solid fa-square-check text-green-400"></i> TextButton</div>
+        <div class="context-item" onclick="insertObject('Frame')"><i class="fa-solid fa-square text-gray-400"></i> Frame</div>
+        <div class="context-item" onclick="insertObject('UICorner')"><i class="fa-regular fa-square text-gray-400"></i> UICorner</div>
+        <div class="context-item" onclick="insertObject('ClickDetector')"><i class="fa-solid fa-hand-pointer text-yellow-400"></i> ClickDetector</div>
+    </div>
+
+    <!-- Hidden File Input for Texture Import -->
+    <input type="file" id="texture-input" accept="image/*" style="display: none;" onchange="handleTextureImport(event)">
+
+    <script>
+        // ================= STATE =================
+        let scene, camera, renderer, controls, transformControl;
+        let objects = [];
+        let guiObjects = [];
+        let selectedObject = null;
+        let objectCounter = 0;
+        let isPlaying = false;
+        let projects = [];
+        let currentProject = null;
+        let currentTool = 'select';
+        let currentColor = { r: 191, g: 191, b: 191, a: 1 };
+
+        // ================= NAVIGATION =================
+        function showLogin() {
+            document.getElementById('splash').style.display = 'none';
+            document.getElementById('login').style.display = 'flex';
+        }
+
+        function doLogin() {
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            
+            if (!user || !pass) {
+                alert('Please enter username and password');
+                return;
+            }
+            
+            document.getElementById('login').style.display = 'none';
+            document.getElementById('hub').style.display = 'block';
+            updateProjectsList();
+        }
+
+        function minimizeHub() {
+            // Animation placeholder
+        }
+
+        function maximizeHub() {
+            const hub = document.getElementById('hub');
+            if (hub.style.width === '100vw') {
+                hub.style.width = '1000px';
+                hub.style.height = '700px';
+            } else {
+                hub.style.width = '100vw';
+                hub.style.height = '100vh';
+                hub.style.top = '0';
+                hub.style.left = '0';
+                hub.style.transform = 'none';
+            }
+        }
+
+        function closeHub() {
+            document.getElementById('hub').style.display = 'none';
+            document.getElementById('splash').style.display = 'flex';
+        }
+
+        function switchTab(el, tab) {
+            document.querySelectorAll('.hub-nav-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // ================= PROJECTS =================
+        function openNewProject() {
+            document.getElementById('new-project-modal').style.display = 'flex';
+        }
+
+        function closeModal(e) {
+            if (e.target.id === 'new-project-modal') {
+                document.getElementById('new-project-modal').style.display = 'none';
+            }
+        }
+
+        function createProject() {
+            const name = document.getElementById('proj-name').value || 'Untitled';
+            const creator = document.getElementById('proj-creator').value || 'User';
+            const type = document.getElementById('proj-type').value;
+            const template = document.getElementById('proj-template').value;
+            const locale = document.getElementById('proj-locale').value;
+            
+            currentProject = {
+                id: Date.now(),
+                name: name,
+                creator: creator,
+                type: type,
+                template: template,
+                locale: locale,
+                modified: new Date().toLocaleString(),
+                version: '2024.2.1f1'
+            };
+            
+            projects.push(currentProject);
+            document.getElementById('new-project-modal').style.display = 'none';
+            updateProjectsList();
+            openEditor();
+        }
+
+        function updateProjectsList() {
+            const tbody = document.getElementById('projects-list');
+            const empty = document.getElementById('empty-state');
+            
+            if (projects.length === 0) {
+                tbody.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+            
+            empty.style.display = 'none';
+            tbody.innerHTML = projects.map(p => `
+                <tr onclick="loadProject(${p.id})">
+                    <td><i class="fa-solid fa-star text-gray-600 text-xs"></i></td>
+                    <td style="font-weight: 500; color: #fff;">${p.name}</td>
+                    <td style="color: #888;">${p.modified}</td>
+                    <td><span style="background: #333; padding: 2px 8px; border-radius: 3px; font-size: 10px;">${p.type}</span></td>
+                    <td style="color: #888;">${p.creator}</td>
+                    <td style="color: #666; font-size: 11px;">${p.version}</td>
+                    <td><i class="fa-solid fa-ellipsis text-gray-600"></i></td>
+                </tr>
+            `).join('');
+        }
+
+        function loadProject(id) {
+            currentProject = projects.find(p => p.id === id);
+            openEditor();
+        }
+
+        // ================= EDITOR =================
+        function openEditor() {
+            document.getElementById('hub').style.display = 'none';
+            document.getElementById('editor').style.display = 'flex';
+            document.getElementById('project-name-display').textContent = currentProject?.name || 'Untitled';
+            
+            setTimeout(() => {
+                if (!renderer) init3D();
+                onWindowResize();
+                
+                if (currentProject?.template === 'Baseplate' && objects.length === 0) {
+                    createBaseplate();
+                }
+                
+                updateExplorer();
+            }, 100);
+        }
+
+        function saveProject() {
+            if (currentProject) {
+                currentProject.modified = new Date().toLocaleString();
+                alert('Project saved!');
+            }
+        }
+
+        function saveAs() {
+            const name = prompt('Save as:', currentProject?.name || 'Untitled');
+            if (name) {
+                currentProject.name = name;
+                document.getElementById('project-name-display').textContent = name;
+                saveProject();
+            }
+        }
+
+        function exitToHub() {
+            document.getElementById('editor').style.display = 'none';
+            document.getElementById('hub').style.display = 'block';
+            updateProjectsList();
+        }
+
+        // ================= 3D ENGINE =================
+        function init3D() {
+            const container = document.getElementById('viewport');
+            
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1e1e1e);
+            
+            camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(20, 20, 20);
+            camera.lookAt(0, 0, 0);
+            
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+            
+            // Grid
+            const grid = new THREE.GridHelper(512, 512, 0x444444, 0x2a2a2a);
+            scene.add(grid);
+            
+            // Lighting
+            const ambient = new THREE.AmbientLight(0x404040, 0.6);
+            scene.add(ambient);
+            
+            const dir = new THREE.DirectionalLight(0xffffff, 1);
+            dir.position.set(50, 100, 50);
+            dir.castShadow = true;
+            scene.add(dir);
+            
+            // Controls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.mouseButtons = {
+                LEFT: null,
+                MIDDLE: THREE.MOUSE.DOLLY,
+                RIGHT: THREE.MOUSE.ROTATE
+            };
+            
+            // Transform Controls (Unity-style gizmo)
+            transformControl = new THREE.TransformControls(camera, renderer.domElement);
+            transformControl.addEventListener('dragging-changed', (e) => {
+                controls.enabled = !e.value;
+            });
+            scene.add(transformControl);
+            
+            // Raycaster
+            const raycaster = new THREE.Raycaster();
+            const mouse = new THREE.Vector2();
+            
+            container.addEventListener('mousedown', (e) => {
+                if (e.button !== 0 || e.target !== renderer.domElement) return;
+                
+                const rect = renderer.domElement.getBoundingClientRect();
+                mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                
+                raycaster.setFromCamera(mouse, camera);
+                const intersects = raycaster.intersectObjects(objects.filter(o => o.visible));
+                
+                if (intersects.length > 0) {
+                    selectObject(intersects[0].object);
+                } else {
+                    deselectObject();
+                }
+            });
+            
+            animate();
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            if (!camera || !renderer) return;
+            const container = document.getElementById('viewport');
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        // ================= OBJECTS =================
+        function createBaseplate() {
+            const geo = new THREE.BoxGeometry(512, 1, 512);
+            const mat = new THREE.MeshStandardMaterial({ 
+                color: 0x2d6e4f,
+                roughness: 0.9
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.set(0, -0.5, 0);
+            mesh.receiveShadow = true;
+            mesh.userData = {
+                id: ++objectCounter,
+                name: 'Baseplate',
+                type: 'baseplate',
+                isPart: true
+            };
+            scene.add(mesh);
+            objects.push(mesh);
+            updateExplorer();
+            selectObject(mesh);
+        }
+
+        function addPart(type) {
+            let geo;
+            const mat = new THREE.MeshStandardMaterial({ 
+                color: `rgb(${currentColor.r},${currentColor.g},${currentColor.b})`,
+                transparent: currentColor.a < 1,
+                opacity: currentColor.a
+            });
+
+            switch(type) {
+                case 'block': geo = new THREE.BoxGeometry(4, 1, 2); break;
+                case 'sphere': geo = new THREE.SphereGeometry(1, 32, 16); break;
+                case 'cylinder': geo = new THREE.CylinderGeometry(1, 1, 2, 32); break;
+                case 'wedge': geo = new THREE.ConeGeometry(1, 2, 4); break;
+                default: geo = new THREE.BoxGeometry(4, 1, 2);
+            }
+
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.set(0, 5, 0);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            mesh.userData = {
+                id: ++objectCounter,
+                name: 'Part',
+                type: type,
+                isPart: true
+            };
+
+            scene.add(mesh);
+            objects.push(mesh);
+            selectObject(mesh);
+            updateExplorer();
+        }
+
+        function selectObject(obj) {
+            selectedObject = obj;
+            transformControl.attach(obj);
+            updateExplorer();
+            renderProperties();
+        }
+
+        function deselectObject() {
+            selectedObject = null;
+            transformControl.detach();
+            updateExplorer();
+            renderProperties();
+        }
+
+        // ================= TOOLS =================
+        function setTool(tool) {
+            document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tool-' + tool).classList.add('active');
+            currentTool = tool;
+            
+            if (transformControl) {
+                const modes = { 'move': 'translate', 'rotate': 'rotate', 'scale': 'scale' };
+                if (modes[tool]) transformControl.setMode(modes[tool]);
+                else if (tool === 'select') transformControl.detach();
+            }
+        }
+
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            const btn = document.getElementById('play-btn');
+            btn.style.color = isPlaying ? '#4ade80' : '#888';
+        }
+
+        // ================= EXPLORER =================
+        function updateExplorer() {
+            const tree = document.getElementById('explorer-tree');
+            tree.innerHTML = '';
+
+            const services = [
+                { name: 'Workspace', icon: 'fa-globe', color: 'text-blue-400', children: objects },
+                { name: 'Players', icon: 'fa-users', color: 'text-green-400', children: [] },
+                { name: 'Lighting', icon: 'fa-lightbulb', color: 'text-yellow-400', children: [] },
+                { name: 'StarterGui', icon: 'fa-desktop', color: 'text-yellow-400', children: guiObjects.filter(g => g.type === 'ScreenGui') },
+                { name: 'StarterPack', icon: 'fa-backpack', color: 'text-red-400', children: [] }
+            ];
+
+            services.forEach(svc => {
+                const div = document.createElement('div');
+                const hasChildren = svc.children.length > 0;
+                div.innerHTML = `
+                    <div class="tree-item ${selectedObject && svc.children.includes(selectedObject) ? 'selected' : ''}">
+                        <span class="tree-arrow ${hasChildren ? '' : 'invisible'}">▶</span>
+                        <i class="fa-solid ${svc.icon} ${svc.color} text-[10px]"></i>
+                        <span class="font-medium">${svc.name}</span>
+                        <span class="tree-plus" onclick="showInsertMenu(event, '${svc.name}')">+</span>
+                    </div>
+                    ${hasChildren ? `<div class="tree-children">${svc.children.map(child => `
+                        <div class="tree-item ${selectedObject === child ? 'selected' : ''}" onclick="selectById(${child.userData?.id || child.id})">
+                            <span class="tree-arrow invisible">▶</span>
+                            <i class="fa-solid fa-cube text-gray-500 text-[10px]"></i>
+                            <span>${child.userData?.name || child.name}</span>
+                        </div>
+                    `).join('')}</div>` : ''}
+                `;
+                tree.appendChild(div);
+            });
+        }
+
+        function selectById(id) {
+            const obj = objects.find(o => o.userData?.id === id) || guiObjects.find(g => g.id === id);
+            if (obj?.userData?.isPart) selectObject(obj);
+            else if (obj) selectGuiObject(obj);
+        }
+
+        function showInsertMenu(e, service) {
+            e.stopPropagation();
+            const menu = document.getElementById('insert-menu');
+            menu.style.display = 'block';
+            menu.style.left = e.pageX + 'px';
+            menu.style.top = e.pageY + 'px';
+        }
+
+        function showContextMenu(e) {
+            e.preventDefault();
+            const menu = document.getElementById('context-menu');
+            menu.style.display = 'block';
+            menu.style.left = e.pageX + 'px';
+            menu.style.top = e.pageY + 'px';
+        }
+
+        // ================= PROPERTIES =================
+        function renderProperties() {
+            const container = document.getElementById('properties-content');
+            
+            if (!selectedObject?.userData?.isPart) {
+                renderGuiProperties();
+                return;
+            }
+
+            const obj = selectedObject;
+            const pos = obj.position;
+            const rot = obj.rotation;
+            const scl = obj.scale;
+            const color = '#' + obj.material.color.getHexString();
+            const transparent = obj.material.transparent;
+            const opacity = obj.material.opacity;
+
+            container.innerHTML = `
+                <div style="padding: 8px; border-bottom: 1px solid #333; display: flex; align-items: center; gap: 8px;">
+                    <div style="width: 20px; height: 20px; background: #666; border-radius: 3px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-cube text-white text-[10px]"></i>
+                    </div>
+                    <input type="text" value="${obj.userData.name}" 
+                        style="flex: 1; background: transparent; border: 1px solid transparent; color: #fff; font-size: 13px; font-weight: 500; padding: 2px 4px; border-radius: 2px;"
+                        onchange="renameObject(this.value)"
+                        onfocus="this.style.borderColor='#007acc'"
+                        onblur="this.style.borderColor='transparent'">
+                    <input type="checkbox" ${obj.visible ? 'checked' : ''} onchange="toggleVisible(this.checked)">
+                </div>
+
+                <!-- Transform -->
+                <div class="prop-section">
+                    <div class="prop-header" onclick="toggleProp(this)">
+                        <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        <span>Transform</span>
+                    </div>
+                    <div class="prop-content expanded">
+                        <div class="prop-row">
+                            <span class="prop-label">Position</span>
+                            <div style="display: flex; gap: 4px; flex: 1;">
+                                <input type="number" value="${pos.x.toFixed(2)}" class="prop-input" style="border-left: 2px solid #ff4444;" oninput="updateTransform('pos', 'x', this.value)">
+                                <input type="number" value="${pos.y.toFixed(2)}" class="prop-input" style="border-left: 2px solid #44ff44;" oninput="updateTransform('pos', 'y', this.value)">
+                                <input type="number" value="${pos.z.toFixed(2)}" class="prop-input" style="border-left: 2px solid #4444ff;" oninput="updateTransform('pos', 'z', this.value)">
+                            </div>
+                        </div>
+                        <div class="prop-row">
+                            <span class="prop-label">Rotation</span>
+                            <div style="display: flex; gap: 4px; flex: 1;">
+                                <input type="number" value="${(rot.x * 180 / Math.PI).toFixed(1)}" class="prop-input" oninput="updateTransform('rot', 'x', this.value)">
+                                <input type="number" value="${(rot.y * 180 / Math.PI).toFixed(1)}" class="prop-input" oninput="updateTransform('rot', 'y', this.value)">
+                                <input type="number" value="${(rot.z * 180 / Math.PI).toFixed(1)}" class="prop-input" oninput="updateTransform('rot', 'z', this.value)">
+                            </div>
+                        </div>
+                        <div class="prop-row">
+                            <span class="prop-label">Scale</span>
+                            <div style="display: flex; gap: 4px; flex: 1;">
+                                <input type="number" value="${scl.x.toFixed(3)}" class="prop-input" oninput="updateTransform('scl', 'x', this.value)">
+                                <input type="number" value="${scl.y.toFixed(3)}" class="prop-input" oninput="updateTransform('scl', 'y', this.value)">
+                                <input type="number" value="${scl.z.toFixed(3)}" class="prop-input" oninput="updateTransform('scl', 'z', this.value)">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appearance -->
+                <div class="prop-section">
+                    <div class="prop-header" onclick="toggleProp(this)">
+                        <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        <span>Appearance</span>
+                    </div>
+                    <div class="prop-content expanded">
+                        <div class="prop-row">
+                            <span class="prop-label">Color</span>
+                            <div class="color-field" style="background: ${color};" onclick="openColorPicker()"></div>
+                            <span style="font-size: 10px; color: #888; flex: 1;">${color.toUpperCase()}</span>
+                        </div>
+                        <div class="prop-row">
+                            <span class="prop-label">Material</span>
+                            <select class="prop-input" style="text-align: left;" onchange="setMaterial(this.value)">
+                                <option>Plastic</option>
+                                <option>Wood</option>
+                                <option>Metal</option>
+                                <option>Glass</option>
+                            </select>
+                        </div>
+                        <div class="prop-row">
+                            <span class="prop-label">Transparency</span>
+                            <input type="range" min="0" max="1" step="0.01" value="${1 - opacity}" style="flex: 1;" oninput="updateTransparency(this.value)">
+                            <span style="font-size: 10px; color: #888; width: 40px; text-align: right;">${Math.round((1 - opacity) * 100)}%</span>
+                        </div>
+                        
+                        <!-- Texture Import -->
+                        <div class="prop-row" style="margin-top: 8px;">
+                            <span class="prop-label">Texture</span>
+                            <button class="texture-btn" onclick="importTexture()">
+                                <i class="fa-solid fa-image"></i> Import Texture...
+                            </button>
+                        </div>
+                        ${obj.material.map ? `<div style="font-size: 10px; color: #4ade80; margin-left: 88px;">✓ Texture loaded</div>` : ''}
+                    </div>
+                </div>
+
+                <button style="width: 100%; padding: 8px; margin-top: 8px; background: transparent; border: 1px dashed #555; color: #888; font-size: 11px; cursor: pointer; border-radius: 4px;" onclick="showAddComponent()">
+                    <i class="fa-solid fa-plus"></i> Add Component
+                </button>
+            `;
+        }
+
+        function renderGuiProperties() {
+            if (!selectedObject) {
+                document.getElementById('properties-content').innerHTML = `
+                    <div style="padding: 40px; text-align: center; color: #666;">
+                        <i class="fa-solid fa-arrow-pointer" style="font-size: 32px; margin-bottom: 12px; opacity: 0.5;"></i>
+                        <p style="font-size: 11px;">Select an object to edit its properties</p>
+                    </div>
+                `;
+                return;
+            }
+            // GUI properties implementation
+        }
+
+        function updateTransform(type, axis, value) {
+            if (!selectedObject) return;
+            value = parseFloat(value);
+            if (type === 'pos') selectedObject.position[axis] = value;
+            else if (type === 'rot') selectedObject.rotation[axis] = value * Math.PI / 180;
+            else if (type === 'scl') selectedObject.scale[axis] = value;
+        }
+
+        function renameObject(name) {
+            if (selectedObject?.userData) {
+                selectedObject.userData.name = name;
+                updateExplorer();
+            }
+        }
+
+        function toggleVisible(checked) {
+            if (selectedObject) selectedObject.visible = checked;
+        }
+
+        function setMaterial(type) {
+            if (!selectedObject) return;
+            const mat = selectedObject.material;
+            switch(type) {
+                case 'Plastic': mat.roughness = 0.5; mat.metalness = 0.1; break;
+                case 'Wood': mat.roughness = 0.9; mat.metalness = 0; break;
+                case 'Metal': mat.roughness = 0.2; mat.metalness = 0.8; break;
+                case 'Glass': mat.roughness = 0; mat.metalness = 0.1; mat.transparent = true; mat.opacity = 0.5; break;
+            }
+        }
+
+        function updateTransparency(val) {
+            if (!selectedObject) return;
+            selectedObject.material.transparent = val > 0;
+            selectedObject.material.opacity = 1 - val;
+            renderProperties();
+        }
+
+        function toggleProp(header) {
+            const content = header.nextElementSibling;
+            const arrow = header.querySelector('i');
+            content.classList.toggle('expanded');
+            arrow.classList.toggle('fa-chevron-down');
+            arrow.classList.toggle('fa-chevron-right');
+        }
+
+        // ================= COLOR PICKER =================
+        function openColorPicker() {
+            document.getElementById('color-modal').style.display = 'flex';
+        }
+
+        function closeColorModal(e) {
+            if (e.target.id === 'color-modal') {
+                document.getElementById('color-modal').style.display = 'none';
+            }
+        }
+
+        function pickColor(e) {
+            const wheel = document.getElementById('color-wheel');
+            const rect = wheel.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width/2;
+            const y = e.clientY - rect.top - rect.height/2;
+            
+            const angle = Math.atan2(y, x);
+            const radius = Math.min(Math.sqrt(x*x + y*y), rect.width/2);
+            
+            const hue = (angle + Math.PI) / (2 * Math.PI);
+            const saturation = radius / (rect.width/2);
+            
+            const rgb = hsvToRgb(hue, saturation, 1);
+            currentColor.r = rgb.r;
+            currentColor.g = rgb.g;
+            currentColor.b = rgb.b;
+            
+            document.getElementById('color-selector').style.left = (x + rect.width/2) + 'px';
+            document.getElementById('color-selector').style.top = (y + rect.height/2) + 'px';
+            
+            updateRGBInputs();
+        }
+
+        function hsvToRgb(h, s, v) {
+            let r, g, b;
+            const i = Math.floor(h * 6);
+            const f = h * 6 - i;
+            const p = v * (1 - s);
+            const q = v * (1 - f * s);
+            const t = v * (1 - (1 - f) * s);
+            
+            switch(i % 6) {
+                case 0: r = v; g = t; b = p; break;
+                case 1: r = q; g = v; b = p; break;
+                case 2: r = p; g = v; b = t; break;
+                case 3: r = p; g = q; b = v; break;
+                case 4: r = t; g = p; b = v; break;
+                case 5: r = v; g = p; b = q; break;
+            }
+            
+            return {
+                r: Math.round(r * 255),
+                g: Math.round(g * 255),
+                b: Math.round(b * 255)
+            };
+        }
+
+        function updateFromRGB() {
+            currentColor.r = parseInt(document.getElementById('input-r').value) || 0;
+            currentColor.g = parseInt(document.getElementById('input-g').value) || 0;
+            currentColor.b = parseInt(document.getElementById('input-b').value) || 0;
+            
+            document.getElementById('slider-r').value = currentColor.r;
+            document.getElementById('slider-g').value = currentColor.g;
+            document.getElementById('slider-b').value = currentColor.b;
+            
+            const hex = '#' + [currentColor.r, currentColor.g, currentColor.b].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+            document.getElementById('hex-input').value = hex;
+            document.getElementById('final-color').style.background = `rgb(${currentColor.r},${currentColor.g},${currentColor.b})`;
+        }
+
+        function updateAlpha() {
+            const val = document.getElementById('slider-a').value;
+            currentColor.a = val / 100;
+            document.getElementById('alpha-val').textContent = val + '%';
+        }
+
+        function updateFromHex(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            if (result) {
+                currentColor.r = parseInt(result[1], 16);
+                currentColor.g = parseInt(result[2], 16);
+                currentColor.b = parseInt(result[3], 16);
+                updateRGBInputs();
+            }
+        }
+
+        function updateRGBInputs() {
+            document.getElementById('slider-r').value = document.getElementById('input-r').value = currentColor.r;
+            document.getElementById('slider-g').value = document.getElementById('input-g').value = currentColor.g;
+            document.getElementById('slider-b').value = document.getElementById('input-b').value = currentColor.b;
+            const hex = '#' + [currentColor.r, currentColor.g, currentColor.b].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+            document.getElementById('hex-input').value = hex;
+            document.getElementById('final-color').style.background = `rgb(${currentColor.r},${currentColor.g},${currentColor.b})`;
+        }
+
+        function applyColor() {
+            document.getElementById('color-modal').style.display = 'none';
+            document.getElementById('color-preview').style.background = `rgb(${currentColor.r},${currentColor.g},${currentColor.b})`;
+            
+            if (selectedObject?.material) {
+                selectedObject.material.color.setRGB(currentColor.r/255, currentColor.g/255, currentColor.b/255);
+                selectedObject.material.transparent = currentColor.a < 1;
+                selectedObject.material.opacity = currentColor.a;
+                renderProperties();
+            }
+        }
+
+        // ================= TEXTURE IMPORT =================
+        function importTexture() {
+            document.getElementById('texture-input').click();
+        }
+
+        function handleTextureImport(e) {
+            const file = e.target.files[0];
+            if (!file || !selectedObject) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const loader = new THREE.TextureLoader();
+                loader.load(event.target.result, function(texture) {
+                    selectedObject.material.map = texture;
+                    selectedObject.material.needsUpdate = true;
+                    renderProperties();
+                    alert('Texture imported successfully!');
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ================= GUI & COMPONENTS =================
+        function insertSurfaceGui() {
+            if (!selectedObject?.userData?.isPart) {
+                alert('Select a Part first!');
+                return;
+            }
+            // Implementation
+        }
+
+        function insertScreenGui() {
+            // Implementation
+        }
+
+        function insertBillboardGui() {
+            // Implementation
+        }
+
+        function insertObject(type) {
+            document.getElementById('insert-menu').style.display = 'none';
+            if (type === 'Part') addPart('block');
+            else if (type === 'SurfaceGui') insertSurfaceGui();
+            else if (type === 'ScreenGui') insertScreenGui();
+            else alert('Added ' + type);
+        }
+
+        function selectGuiObject(obj) {
+            selectedObject = obj;
+            transformControl.detach();
+            updateExplorer();
+            renderGuiProperties();
+        }
+
+        function showAddComponent() {
+            const comps = ['Script', 'LocalScript', 'ClickDetector', 'ParticleEmitter', 'PointLight', 'SurfaceGui'];
+            const comp = prompt('Add Component: ' + comps.join(', '), 'Script');
+            if (comp) alert('Added ' + comp);
+        }
+
+        // ================= EVENTS =================
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.context-menu') && !e.target.closest('.insert-menu') && !e.target.closest('.menu-dropdown')) {
+                document.querySelectorAll('.context-menu, .insert-menu').forEach(m => m.style.display = 'none');
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Delete' && selectedObject?.userData?.isPart) {
+                scene.remove(selectedObject);
+                objects = objects.filter(o => o !== selectedObject);
+                deselectObject();
+                updateExplorer();
+            }
+            if (e.key === 'q') setTool('select');
+            if (e.key === 'w') setTool('move');
+            if (e.key === 'e') setTool('rotate');
+            if (e.key === 'r') setTool('scale');
+        });
+    </script>
+</body>
+</html>
